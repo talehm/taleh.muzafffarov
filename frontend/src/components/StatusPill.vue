@@ -12,7 +12,7 @@ const crumb = computed(() => (selectedDistrict.value ? `City › ${selectedDistr
     <span class="dot"><i class="fa-solid fa-person-walking" aria-hidden="true" /></span>
     <span class="crumb">{{ crumb }}</span>
     <span class="sep" />
-    <span>{{ status }}</span>
+    <span class="status">{{ status }}</span>
   </div>
 </template>
 
@@ -21,4 +21,10 @@ const crumb = computed(() => (selectedDistrict.value ? `City › ${selectedDistr
 .dot { width: 22px; height: 22px; border-radius: 999px; background: var(--k-accent); color: var(--k-accent-ink); display: flex; align-items: center; justify-content: center; font-size: 11px; }
 .crumb { font-family: var(--k-mono); font-size: 12px; color: var(--k-sub); }
 .sep { width: 1px; height: 14px; background: var(--k-line); }
+.status { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 860px) {
+  .pill { top: calc(116px + var(--safe-t)); max-width: calc(100% - 32px); box-sizing: border-box; font-size: 12px; padding: 6px 14px 6px 8px; gap: 8px; }
+  .crumb, .sep { display: none; }
+  .dot { flex: none; }
+}
 </style>

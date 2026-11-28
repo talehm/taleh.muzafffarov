@@ -1,15 +1,32 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useCityStore } from '../stores/city';
 
 const city = useCityStore();
-const { selectedDistrict: sel, tours, profile, loading, error } = storeToRefs(city);
+const { selectedDistrict: sel, tours, profile, loading, error, tour } = storeToRefs(city);
+
+// On phones the welcome content is a bottom sheet that starts collapsed behind a handle button.
+// Desktop CSS ignores this flag, so the panel there always shows.
+const welcomeOpen = ref(false);
+watch([sel, tour], () => { welcomeOpen.value = false; });
+function startTour(i: number) { welcomeOpen.value = false; city.startTour(i); }
 
 const tourMeta = (stops: number) => `${stops} stop${stops > 1 ? 's' : ''} · ~${Math.max(1, Math.round(stops * 0.4))} min`;
 </script>
 
 <template>
-  <aside class="side">
+  <button
+    v-if="!sel && !tour && !welcomeOpen"
+    type="button"
+    class="handle"
+    aria-controls="side-panel"
+    :aria-expanded="false"
+    @click="welcomeOpen = true"
+  >
+    <i class="fa-solid fa-circle-info" aria-hidden="true" />Welcome · Tours
+  </button>
+  <aside id="side-panel" class="side" :class="{ collapsed: !sel && !welcomeOpen, touring: !!tour }">
     <div v-if="sel" :key="sel.slug" class="detail">
       <div class="bar" :style="{ background: sel.color }" />
       <div class="head">
@@ -37,7 +54,12 @@ const tourMeta = (stops: number) => `${stops} stop${stops > 1 ? 's' : ''} · ~${
     </div>
 
     <div v-else class="welcome">
-      <div class="eyebrow">Welcome</div>
+      <div class="welcome-top">
+        <div class="eyebrow">Welcome</div>
+        <button type="button" class="close" aria-label="Close welcome panel" @click="welcomeOpen = false">
+          <i class="fa-solid fa-xmark" aria-hidden="true" />
+        </button>
+      </div>
       <h2>{{ profile?.welcomeTitle || 'Welcome to Taleh’s City' }}</h2>
       <p class="desc">{{ profile?.welcomeText || 'Pick a district and Taleh drives you there, or start a guided tour from the entrance.' }}</p>
       <a v-if="profile?.cvUrl" class="cv" :href="profile.cvUrl" target="_blank" rel="noopener" download>
@@ -52,7 +74,7 @@ const tourMeta = (stops: number) => `${stops} stop${stops > 1 ? 's' : ''} · ~${
 
       <template v-if="tours.length">
         <div class="eyebrow tours-label">Guided tours</div>
-        <button v-for="(t, i) in tours" :key="t.slug" type="button" class="tour" @click="city.startTour(i)">
+        <button v-for="(t, i) in tours" :key="t.slug" type="button" class="tour" @click="startTour(i)">
           <span class="play"><i class="fa-solid fa-play" aria-hidden="true" /></span>
           <span class="tour-txt"><span class="tour-name">{{ t.name }}</span><span class="tour-meta">{{ tourMeta(t.stops.length) }}</span></span>
         </button>
@@ -100,4 +122,25 @@ h2 { margin: 0; font-family: var(--k-display); font-weight: 800; line-height: 1.
 .note { margin: 0; font-family: var(--k-mono); font-size: 12px; color: var(--k-sub); }
 .note.err { color: #B3261E; }
 .retry { margin-left: 6px; border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 999px; padding: 2px 10px; font: inherit; cursor: pointer; }
+.welcome-top { display: flex; align-items: center; }
+.close, .handle { display: none; }
+
+@media (max-width: 1024px) {
+  .side { width: 320px; }
+  .head h2 { font-size: 24px; }
+}
+@media (max-width: 860px) {
+  .side { z-index: 5; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: min(48dvh, 480px); border-radius: 22px 22px 0 0; border-bottom: 0; padding-bottom: var(--safe-b); box-shadow: 0 -16px 40px -16px rgba(15, 25, 40, 0.45); animation: sheetUp 0.3s ease-out both; }
+  .side.collapsed, .side.touring { display: none; } /* the tour bar carries the narration on phones */
+  .detail { animation: none; }
+  .welcome { height: auto; max-height: 100%; }
+  .side:has(.welcome) { height: auto; max-height: min(70dvh, 600px); }
+  .head { padding: 16px 18px 10px; }
+  .head h2 { font-size: 22px; }
+  .welcome h2 { font-size: 22px; }
+  .actions { padding: 12px 14px 14px; }
+  .close { display: flex; margin-left: auto; width: 36px; height: 36px; align-items: center; justify-content: center; border: 1px solid var(--k-line); border-radius: 999px; background: transparent; color: var(--k-ink); cursor: pointer; }
+  .handle { display: flex; position: absolute; z-index: 2; right: calc(12px + var(--safe-r)); bottom: calc(144px + var(--safe-b)); align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--k-accent); color: var(--k-accent-ink); font-family: var(--k-body); font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 24px -10px rgba(15, 25, 40, 0.5); }
+}
+@keyframes sheetUp { 0% { transform: translateY(24px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 </style>

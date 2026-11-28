@@ -33,5 +33,7 @@ onMounted(() => city.load());
 </template>
 
 <style scoped>
-.main-screen { position: relative; width: 100vw; height: 100vh; min-width: 1280px; min-height: 760px; overflow: hidden; background: #CFE3EC; font-family: var(--k-body); color: var(--k-ink); }
+.main-screen { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #CFE3EC; font-family: var(--k-body); color: var(--k-ink); }
+@supports (height: 100dvh) { .main-screen { height: 100dvh; } }
+@media (min-width: 1025px) { .main-screen { min-width: 1024px; min-height: 640px; } }
 </style>

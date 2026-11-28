@@ -89,4 +89,18 @@ const years = computed(() => {
 .lbl { font-family: var(--k-mono); font-size: 10px; color: var(--k-sub); min-height: 12px; }
 .lbl.on { color: var(--k-ink); }
 .milestone { flex: none; width: 230px; font-size: 13px; line-height: 1.4; }
+@media (max-width: 1024px) {
+  .milestone { width: 170px; font-size: 12px; }
+  .year { width: 84px; }
+  .year-num { font-size: 28px; }
+}
+@media (max-width: 860px) {
+  .timeline { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); bottom: calc(12px + var(--safe-b)); height: 72px; gap: 12px; padding: 0 14px; }
+  .play { width: 40px; height: 40px; font-size: 13px; }
+  .year { width: auto; }
+  .year-num { font-size: 22px; }
+  .milestone { display: none; }
+  .track { height: 52px; }
+  .lbl:not(.on) { visibility: hidden; }
+}
 </style>

@@ -37,4 +37,11 @@ const subtitle = computed(() => (stopSlug.value ? byId.value[stopSlug.value]?.su
 .dots { display: flex; gap: 4px; }
 .dots span { flex: 1; height: 4px; border-radius: 999px; background: var(--k-line); }
 .dots span.done { background: var(--k-accent); }
+@media (max-width: 1024px) { .tour { width: min(620px, calc(100% - 40px)); } }
+@media (max-width: 860px) {
+  .tour { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); width: auto; transform: none; bottom: calc(144px + var(--safe-b)); padding: 12px 14px; gap: 8px; }
+  .row { flex-wrap: wrap; }
+  .eyebrow { font-size: 10px; }
+  .sub { font-size: 14px; }
+}
 </style>

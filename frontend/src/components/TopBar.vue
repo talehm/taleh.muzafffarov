@@ -55,10 +55,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
       <button type="button" class="icon panel" :aria-label="night ? 'Switch to day' : 'Switch to night'" title="Day / night" @click="city.setNight(!night)">
         <i :class="night ? 'fa-solid fa-sun' : 'fa-solid fa-moon'" aria-hidden="true" />
       </button>
-      <button type="button" class="travel panel" :class="{ on: instant }" :aria-pressed="instant" title="Travel mode" @click="city.setInstant(!instant)">
-        <i class="fa-solid fa-bolt" aria-hidden="true" />{{ instant ? 'Instant' : 'Cinematic' }}
+      <button type="button" class="travel panel" :class="{ on: instant }" :aria-pressed="instant" :aria-label="`Travel mode: ${instant ? 'Instant' : 'Cinematic'}`" title="Travel mode" @click="city.setInstant(!instant)">
+        <i class="fa-solid fa-bolt" aria-hidden="true" /><span class="travel-label">{{ instant ? 'Instant' : 'Cinematic' }}</span>
       </button>
-      <button type="button" class="icon panel" aria-label="Sound (muted)" title="Sound (muted by default)">
+      <button type="button" class="icon panel sound" aria-label="Sound (muted)" title="Sound (muted by default)">
         <i class="fa-solid fa-volume-xmark" aria-hidden="true" />
       </button>
       <button type="button" class="icon panel" aria-label="Return to overview" title="Return to overview" @click="city.resetView()">
@@ -96,4 +96,23 @@ kbd { font-family: var(--k-mono); font-size: 11px; color: var(--k-sub); border: 
 .skins { display: flex; gap: 2px; border-radius: 999px; padding: 4px; height: 48px; box-sizing: border-box; }
 .skins button { border: 0; border-radius: 999px; padding: 0 12px; font-family: var(--k-mono); font-size: 12px; cursor: pointer; background: transparent; color: var(--k-ink); }
 .skins button.on { background: var(--k-accent); color: var(--k-accent-ink); }
+@media (max-width: 1024px) {
+  .brand-tag { display: none; }
+  .brand { justify-content: center; min-height: 48px; box-sizing: border-box; }
+  .search-wrap { width: auto; flex: 1; min-width: 0; max-width: 400px; }
+}
+@media (max-width: 860px) {
+  .top { top: calc(12px + var(--safe-t)); left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); flex-wrap: wrap; gap: 8px; }
+  .brand { padding: 0 14px; min-height: 40px; }
+  .brand-name { font-size: 16px; }
+  .controls { margin-left: auto; gap: 6px; }
+  .search-wrap { order: 3; flex: 1 0 100%; max-width: none; margin: 0; }
+  .search { height: 44px; padding: 0 16px; }
+  .search input { font-size: 16px; min-width: 0; } /* 16px stops iOS zoom-on-focus */
+  kbd, .skins, .sound { display: none; }
+  .icon { width: 40px; height: 40px; font-size: 15px; }
+  .travel { height: 40px; width: 40px; padding: 0; justify-content: center; }
+  .travel-label { display: none; }
+  .results { top: 50px; max-height: 50dvh; overflow: auto; }
+}
 </style>

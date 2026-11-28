@@ -41,4 +41,5 @@ const { plan, selected } = storeToRefs(city);
 .spot { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 999px; cursor: pointer; border: 2px solid transparent; background: transparent; padding: 0; box-sizing: border-box; }
 .spot:hover, .spot:focus-visible { border-color: rgba(255, 255, 255, 0.8); }
 .spot.on { border-color: #FF7A2F; }
+@media (max-width: 860px) { .overview { display: none; } }
 </style>

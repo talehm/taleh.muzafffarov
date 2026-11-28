@@ -33,4 +33,13 @@ const shortName = (name: string) => name.replace(' District', '').replace(' Zone
 .row.on { background: rgba(127, 127, 127, 0.16); font-weight: 700; }
 .swatch { width: 12px; height: 12px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.15); flex: none; }
 .count { margin-left: auto; font-family: var(--k-mono); font-size: 11px; color: var(--k-sub); }
+@media (max-width: 1024px) { .dock { width: 200px; } }
+@media (max-width: 860px) {
+  .dock { left: 0; right: 0; top: auto; bottom: calc(92px + var(--safe-b)); width: auto; display: flex; gap: 6px; padding: 4px calc(12px + var(--safe-r)) 4px calc(12px + var(--safe-l)); background: none; border: 0; box-shadow: none; border-radius: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .dock::-webkit-scrollbar { display: none; }
+  .label, .count { display: none; }
+  .row { width: auto; flex: none; white-space: nowrap; scroll-snap-align: start; padding: 8px 12px; gap: 8px; border-radius: 999px; background: var(--k-panel); border: 1px solid var(--k-line); box-shadow: 0 6px 18px -10px rgba(15, 25, 40, 0.4); font-size: 13px; }
+  .row:hover, .row:focus-visible { background: var(--k-panel); }
+  .row.on { background: var(--k-accent); color: var(--k-accent-ink); }
+}
 </style>
