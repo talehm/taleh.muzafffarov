@@ -2,10 +2,20 @@ import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { fetchCityContent } from '../api/strapi';
 import type { CityContent, District } from '../types/city';
-import type { CityPlan, CitySceneElement } from '../scene/types';
+import type { CityDriveDetail, CityPlan, CitySceneElement } from '../scene/types';
 import { SKINS, type SkinId } from '../theme/skins';
 
 const TOUR_STOP_DELAY_MS = 3800;
+const INTRO_KEY = 'taleh-city:intro-seen';
+export const DEFAULT_INTRO_LINES = [
+  'Hi, welcome to my city! I’m Taleh.',
+  'I’m a full-stack software engineer in Leipzig, with a networking background.',
+  'I’m happy to guide you through. Where shall we go?',
+];
+
+function introSeen() {
+  try { return localStorage.getItem(INTRO_KEY) === '1'; } catch { return false; }
+}
 const PLAY_STEP_MS = 700;
 
 export const useCityStore = defineStore('city', () => {
@@ -25,6 +35,9 @@ export const useCityStore = defineStore('city', () => {
   const tour = ref<{ t: number; i: number } | null>(null);
   const playing = ref(false);
   const plan = shallowRef<CityPlan | null>(null);
+  const introActive = ref(!introSeen());
+  /** Set while the camera rides inside the car. */
+  const drive = ref<{ to: string; name: string } | null>(null);
 
   let scene: CitySceneElement | null = null;
   let tourTimer: ReturnType<typeof setTimeout> | undefined;
@@ -41,6 +54,10 @@ export const useCityStore = defineStore('city', () => {
   const timelineStart = computed(() => profile.value?.timelineStart ?? 2011);
   const timelineEnd = computed(() => profile.value?.timelineEnd ?? 2030);
   const selectedDistrict = computed(() => (selected.value ? byId.value[selected.value] ?? null : null));
+  const introLines = computed(() => {
+    const raw = profile.value?.introLines?.split('\n').map(l => l.trim()).filter(Boolean);
+    return raw?.length ? raw : DEFAULT_INTRO_LINES;
+  });
   const activeTour = computed(() => (tour.value ? tours.value[tour.value.t] ?? null : null));
   const milestone = computed(() => {
     for (let y = year.value; y >= timelineStart.value; y--) if (milestones.value[y]) return milestones.value[y];
@@ -78,7 +95,7 @@ export const useCityStore = defineStore('city', () => {
   // ---- scene bridge ----
   function attachScene(el: CitySceneElement) {
     scene = el;
-    el.addEventListener('city-select', e => { selected.value = (e as CustomEvent<{ district: string }>).detail.district; });
+    el.addEventListener('city-select', e => { endIntro(); selected.value = (e as CustomEvent<{ district: string }>).detail.district; });
     el.addEventListener('city-status', e => {
       const detail = (e as CustomEvent<{ text: string; arrived?: string }>).detail;
       status.value = detail.text;
@@ -88,8 +105,13 @@ export const useCityStore = defineStore('city', () => {
         tourTimer = setTimeout(advanceTour, TOUR_STOP_DELAY_MS);
       }
     });
+    el.addEventListener('city-drive', e => {
+      const d = (e as CustomEvent<CityDriveDetail>).detail;
+      drive.value = d.on && d.to ? { to: d.to, name: d.name ?? '' } : null;
+    });
     el.setYear(year.value);
     el.setNight(night.value);
+    if (introActive.value) el.introView();
     el.setInstant(instant.value);
     if (el.plan) plan.value = el.plan;
   }
@@ -100,6 +122,7 @@ export const useCityStore = defineStore('city', () => {
   function setSkin(id: SkinId) { skin.value = id; setNight(id === 'B'); }
 
   function go(id: string) {
+    endIntro();
     selected.value = id;
     query.value = '';
     scene?.goTo(id);
@@ -126,6 +149,30 @@ export const useCityStore = defineStore('city', () => {
   }
   function stopTour() { clearTimeout(tourTimer); tour.value = null; }
 
+  // ---- welcome intro & driving ----
+  function endIntro() {
+    if (!introActive.value) return;
+    introActive.value = false;
+    try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* private mode: show again next time */ }
+    scene?.introEnd();
+  }
+  function replayIntro() {
+    stopTour();
+    selected.value = null;
+    setInstantOnce(() => scene?.goTo('gate'));
+    scene?.resetView();
+    introActive.value = true;
+    scene?.introView();
+  }
+  /** Teleports without the cinematic drive (used to get back to the gate for the intro). */
+  function setInstantOnce(fn: () => void) {
+    const was = instant.value;
+    scene?.setInstant(true); fn(); scene?.setInstant(was);
+  }
+  function setTalking(on: boolean) { scene?.setTalking(on); }
+  function skipDrive() { scene?.skipDrive(); }
+  function avatarScreen() { return scene?.avatarScreen() ?? null; }
+
   // ---- timeline playback ----
   function togglePlay() {
     if (playing.value) { clearInterval(playTimer); playing.value = false; return; }
@@ -140,10 +187,10 @@ export const useCityStore = defineStore('city', () => {
   function dispose() { clearTimeout(tourTimer); clearInterval(playTimer); scene = null; }
 
   return {
-    content, loading, error, selected, year, skin, night, instant, status, query, tour, playing, plan,
+    content, loading, error, selected, year, skin, night, instant, status, query, tour, playing, plan, introActive, drive, introLines,
     k, districts, byId, tours, milestones, profile, currentYear, timelineStart, timelineEnd,
     selectedDistrict, activeTour, milestone, searchResults,
     load, attachScene, setYear, setNight, setInstant, setSkin, go, closeSelection, resetView,
-    startTour, advanceTour, stopTour, togglePlay, dispose,
+    startTour, advanceTour, stopTour, togglePlay, dispose, endIntro, replayIntro, setTalking, skipDrive, avatarScreen,
   };
 });

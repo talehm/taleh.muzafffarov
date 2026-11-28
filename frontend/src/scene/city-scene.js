@@ -178,7 +178,7 @@ class CityScene extends HTMLElement {
   connectedCallback() {
     if (this._init) return; this._init = true;
     Object.assign(this.style, { display: 'block', position: 'relative', width: '100%', height: '100%', overflow: 'hidden' });
-    this.year = 2026; this.night = false; this.instant = false;
+    this.year = 2026; this.night = false; this.instant = false; this.cockpit = true;
     this.winMats = []; this.pickables = []; this.groups = []; this.queue = []; this.cars = []; this.beacons = [];
     this.build();
   }
@@ -205,7 +205,7 @@ class CityScene extends HTMLElement {
     const ctl = this.controls = new OrbitControls(cam, r.domElement);
     ctl.target.set(28.5, 6.5, 124); ctl.enableDamping = true; ctl.maxPolarAngle = 1.4; ctl.minPolarAngle = 0.45;
     ctl.minDistance = 16; ctl.maxDistance = 380; ctl.screenSpacePanning = false;
-    ctl.addEventListener('start', () => { this.camGoal = null; this.userCam = true; });
+    ctl.addEventListener('start', () => { this.camGoal = null; this.userCam = true; if (this.ck) this.endCockpit(); });
 
     this.hemi = new THREE.HemisphereLight(0xdfeeff, 0x6b7f55, 0.55); sc.add(this.hemi);
     const sun = this.sun = new THREE.DirectionalLight(0xfff0d8, 3.4);
@@ -275,7 +275,7 @@ class CityScene extends HTMLElement {
       } else { this.tip.style.opacity = '0'; r.domElement.style.cursor = 'grab'; }
     });
     r.domElement.addEventListener('pointerleave', () => { this.tip.style.opacity = '0'; });
-    this._ro = new ResizeObserver(() => { const w = this.clientWidth, h = this.clientHeight; if (!w || !h) return; r.setSize(w, h); this.composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); });
+    this._ro = new ResizeObserver(() => { const w = this.clientWidth, h = this.clientHeight; if (!w || !h) return; r.setSize(w, h); this.composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); if (this.intro && !this.userCam) this.introView(); });
     this._ro.observe(this);
     this.clock = new THREE.Clock();
     this.setYear(this.year, true);
@@ -873,8 +873,8 @@ class CityScene extends HTMLElement {
     }
     let len = 0; for (let i = 1; i < full.length; i++) len += Math.hypot(full[i].x - full[i - 1].x, full[i].z - full[i - 1].z);
     const drive = [{ x: car.position.x, y: car.position.y - 0.15, z: car.position.z }, ...full].map(p => ({ x: p.x, y: p.y + 0.15, z: p.z }));
-    this.queue.push({ type: 'board', status: 'Taleh and you are getting into the car…' });
-    this.queue.push({ type: 'path', pts: drive, car: true, speed: Math.max(32, len / 3.6), status: 'Driving to ' + d.name + (river ? ' · crossing the river…' : '…') });
+    if (a.visible) this.queue.push({ type: 'board', status: 'Taleh and you are getting into the car…' });
+    this.queue.push({ type: 'path', pts: drive, car: true, to: id, speed: this.cockpit ? Math.max(22, len / 7) : Math.max(32, len / 3.6), status: 'Driving to ' + d.name + (river ? ' · crossing the river…' : '…') });
     this.queue.push({ type: 'alight', id });
     this.queue.push({ type: 'arrive', id });
     this.at = id; this.userCam = false;
@@ -899,6 +899,68 @@ class CityScene extends HTMLElement {
   }
   setNight(on) { this.night = !!on; }
   setInstant(on) { this.instant = !!on; }
+  /** Ride inside the car (windshield view) while driving. */
+  setCockpit(on) { this.cockpit = !!on; if (!on && this.ck) this.endCockpit(); }
+  setTalking(on) { this.talking = !!on; }
+
+  /** Close-up on Taleh at the entrance; framing differs for portrait screens. */
+  introView() {
+    this.intro = true; this.queue = []; this.camGoal = null; this.userCam = false;
+    const a = this.avatar.position, portrait = this.clientWidth / Math.max(1, this.clientHeight) < 0.8;
+    const [o, t, want] = portrait ? [[2, 22, 30], [-0.4, 0.5, 0], this.clientHeight < 720 ? 0.2 : 0.3] : [[3, 7.5, 17], [-0.3, 2.8, 0], 0.45];
+    this.controls.target.set(a.x + t[0], a.y + t[1], a.z + t[2]);
+    this.camera.position.set(a.x + o[0], a.y + o[1], a.z + o[2]);
+    // Tilt so Taleh's head lands at a set height on screen (portrait: top third, above the speech card).
+    const dist = this.camera.position.distanceTo(this.controls.target);
+    for (let i = 0; i < 4; i++) {
+      this.controls.update(); this.camera.updateMatrixWorld();
+      const h = this.avatarScreen(); if (!this.clientHeight) break;
+      this.controls.target.y -= (h.y / this.clientHeight - want) * dist * 0.55;
+    }
+    this.controls.update();
+  }
+  introEnd() {
+    this.intro = false; this.talking = false;
+    if (!this.queue.length) this.camGoal = { target: this.gateCam.target.clone(), dist: this.gateCam.dist };
+  }
+  /** Taleh's head in element pixels, for placing a speech bubble. */
+  avatarScreen() {
+    const v = this.avatar.position.clone(); v.y += 3.4; v.project(this.camera);
+    return { x: (v.x + 1) / 2 * this.clientWidth, y: (1 - v.y) / 2 * this.clientHeight, visible: this.avatar.visible && v.z < 1 };
+  }
+  /** Finish the current drive at once. */
+  skipDrive() {
+    const q = this.queue[0]; if (!q || q.type !== 'path') return;
+    const e = q.pts[q.pts.length - 1], p = q.pts[q.pts.length - 2] || e, obj = q.car ? this.avCar : this.avatar;
+    obj.position.set(e.x, e.y, e.z); obj.rotation.y = Math.atan2(e.x - p.x, e.z - p.z); q.i = q.pts.length;
+  }
+
+  startCockpit(q) {
+    const d = byId[q.to];
+    this.ck = { yaw: this.avCar.rotation.y, look: null };
+    this.avCar.visible = false; this.camera.fov = 58; this.camera.updateProjectionMatrix();
+    this.emit('city-drive', { on: true, to: q.to, name: d ? d.name : '' });
+  }
+  endCockpit() {
+    if (!this.ck) return;
+    const car = this.avCar, yaw = this.ck.yaw; this.ck = null;
+    car.visible = true; this.camera.fov = 32; this.camera.updateProjectionMatrix();
+    if (!this.userCam) {
+      this.controls.target.copy(car.position);
+      this.camera.position.set(car.position.x - Math.sin(yaw) * 13, car.position.y + 10, car.position.z - Math.cos(yaw) * 13);
+    }
+    this.emit('city-drive', { on: false });
+  }
+  cockpitCam(q, dt) {
+    const car = this.avCar, ck = this.ck;
+    let dy = car.rotation.y - ck.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    ck.yaw += dy * Math.min(1, dt * 4);
+    const sy = Math.sin(ck.yaw), cy = Math.cos(ck.yaw), side = 0.35, back = -0.2;
+    this.camera.position.set(car.position.x + cy * side + sy * back, car.position.y + 2.3, car.position.z - sy * side + cy * back);
+    const ahead = new THREE.Vector3(this.camera.position.x + sy * 12, this.camera.position.y - 1.1, this.camera.position.z + cy * 12);
+    ck.look = ck.look ? ck.look.lerp(ahead, Math.min(1, dt * 6)) : ahead;
+    this.camera.lookAt(ck.look);
+  }
   resetView() { this.camGoal = { target: new THREE.Vector3(0, 0, 0), dist: 300 }; this.ring.visible = false; this.selected = null; }
   gateView() { this.queue = []; this.camGoal = null; this.userCam = true; this.controls.target.copy(this.gateCam.target); this.camera.position.copy(this.gateCam.pos); }
 
@@ -936,11 +998,13 @@ class CityScene extends HTMLElement {
     this.ring.scale.setScalar((this.ringBase || 1) * (1 + Math.sin(t * 3) * 0.03));
     this.marker.position.y = 4.7 + Math.sin(t * 3) * 0.2; this.marker.rotation.y = t * 1.5;
     const walking = this.queue.length && this.queue[0].type === 'walk2';
-    if (this.avArms) this.avArms.forEach((ar, k) => { ar.rotation.x = walking ? Math.sin(t * 10 + k * Math.PI) * 0.6 : (this.at === 'gate' && k === 1 && !this.queue.length ? -2.4 + Math.sin(t * 6) * 0.35 : 0); });
-    if (!this.queue.length && this.avatar.visible && this.at === 'gate') this.avBody.rotation.y = Math.sin(t * 1.5) * 0.15;
+    if (this.talking && this.avArms && !this.queue.length) { this.avArms.forEach((ar, k) => { ar.rotation.x = -0.5 + Math.sin(t * 5 + k * 1.9) * 0.45; }); this.avBody.position.y = Math.abs(Math.sin(t * 7)) * 0.08; this.avBody.rotation.y = Math.sin(t * 1.3) * 0.12; }
+    else if (this.avArms) this.avArms.forEach((ar, k) => { ar.rotation.x = walking ? Math.sin(t * 10 + k * Math.PI) * 0.6 : (this.at === 'gate' && k === 1 && !this.queue.length ? -2.4 + Math.sin(t * 6) * 0.35 : 0); });
+    if (!this.talking && !this.queue.length && this.avatar.visible && this.at === 'gate') this.avBody.rotation.y = Math.sin(t * 1.5) * 0.15;
     if (this.flags) this.flags.forEach((f, k) => { f.rotation.y = Math.sin(t * 2.2 + k) * 0.25; });
     this.runQueue(dt);
     const ctl = this.controls;
+    if (this.ck) { const q = this.queue[0]; if (q && q.type === 'path' && q.car) { this.cockpitCam(q, dt); this.composer.render(); return; } this.endCockpit(); }
     if (this.queue.length && !this.userCam) { const f = this.avCar.visible ? this.avCar.position : this.avatar.position; this.camGoal = { target: f.clone(), dist: 135 }; }
     if (this.camGoal) {
       const off = this.camera.position.clone().sub(ctl.target), curD = off.length();
@@ -957,7 +1021,7 @@ class CityScene extends HTMLElement {
     if (q.status && !q.announced) { q.announced = true; this.emit('city-status', { text: q.status }); }
     if (q.type === 'path') {
       const obj = q.car ? car : a;
-      if (q.i === undefined) { q.i = 1; if (!q.pts[0]) q.pts[0] = { x: obj.position.x, y: obj.position.y, z: obj.position.z }; q.from = q.pts[0]; }
+      if (q.i === undefined) { q.i = 1; if (!q.pts[0]) q.pts[0] = { x: obj.position.x, y: obj.position.y, z: obj.position.z }; q.from = q.pts[0]; if (q.car && this.cockpit && !this.userCam && !this.ck) this.startCockpit(q); else if (q.car && this.ck) this.emit('city-drive', { on: true, to: q.to, name: byId[q.to] ? byId[q.to].name : '' }); }
       let mv = q.speed * dt;
       while (mv > 0 && q.i < q.pts.length) {
         const tg = q.pts[q.i], dx = tg.x - obj.position.x, dz = tg.z - obj.position.z, dist = Math.hypot(dx, dz);
@@ -967,7 +1031,7 @@ class CityScene extends HTMLElement {
         obj.position.y = q.from.y + (tg.y - q.from.y) * Math.min(1, Math.max(0, f));
         obj.rotation.y = Math.atan2(dx, dz); mv = 0;
       }
-      if (q.i >= q.pts.length) this.queue.shift();
+      if (q.i >= q.pts.length) { this.queue.shift(); if (this.ck) this.endCockpit(); }
     } else if (q.type === 'walk2') {
       const v = this.visitor, bob = Math.abs(Math.sin(this.clock.elapsedTime * 10)) * 0.25;
       const stepTo = (obj, tg) => { const dx = tg.x - obj.position.x, dz = tg.z - obj.position.z, d = Math.hypot(dx, dz), mv = 11 * dt; if (d <= mv) { obj.position.set(tg.x, tg.y, tg.z); return true; } obj.position.x += dx / d * mv; obj.position.z += dz / d * mv; obj.position.y += (tg.y - obj.position.y) * Math.min(1, mv / d); obj.rotation.y = Math.atan2(dx, dz); return false; };

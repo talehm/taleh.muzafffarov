@@ -4,6 +4,7 @@
     "headline": "TALEH CITY",
     "tagline": "a city built from ideas, experience and ambition",
     "welcomeTitle": "Welcome to\nTaleh’s City",
+    "introLines": "Hi, welcome to my city! I’m Taleh.\nI’m a full-stack software engineer in Leipzig, with a networking background.\nI’m happy to guide you through. Where shall we go?",
     "welcomeText": "Pick a district and Taleh drives you there, or start a guided tour from the entrance.",
     "idleStatus": "Taleh is waiting for you at the city entrance",
     "currentYear": 2026,

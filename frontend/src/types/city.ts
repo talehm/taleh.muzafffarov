@@ -45,6 +45,8 @@ export interface Profile {
   timelineStart: number;
   timelineEnd: number;
   cvUrl: string | null;
+  /** Lines Taleh says at the entrance, one per line. */
+  introLines?: string | null;
 }
 
 export interface CityContent {

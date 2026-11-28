@@ -19,6 +19,18 @@ export interface CitySceneElement extends HTMLElement {
   setNight(on: boolean): void;
   setInstant(on: boolean): void;
   resetView(): void;
+  setCockpit(on: boolean): void;
+  setTalking(on: boolean): void;
+  introView(): void;
+  introEnd(): void;
+  avatarScreen(): { x: number; y: number; visible: boolean };
+  skipDrive(): void;
+}
+
+export interface CityDriveDetail {
+  on: boolean;
+  to?: string;
+  name?: string;
 }
 
 export interface CityStatusDetail {

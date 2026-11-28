@@ -11,9 +11,11 @@ import OverviewMap from './OverviewMap.vue';
 import SidePanel from './SidePanel.vue';
 import TourBar from './TourBar.vue';
 import TimelineBar from './TimelineBar.vue';
+import WelcomeIntro from './WelcomeIntro.vue';
+import DriveView from './DriveView.vue';
 
 const city = useCityStore();
-const { k } = storeToRefs(city);
+const { k, introActive, drive } = storeToRefs(city);
 const vars = computed(() => skinVars(k.value));
 
 onMounted(() => city.load());
@@ -22,13 +24,17 @@ onMounted(() => city.load());
 <template>
   <main class="main-screen" :style="vars">
     <CityCanvas />
-    <TopBar />
-    <StatusPill />
-    <DistrictDock />
-    <OverviewMap />
-    <SidePanel />
-    <TourBar />
-    <TimelineBar />
+    <div class="hud" :class="{ off: introActive || !!drive }" :inert="introActive || !!drive">
+      <TopBar />
+      <StatusPill />
+      <DistrictDock />
+      <OverviewMap />
+      <SidePanel />
+      <TourBar />
+      <TimelineBar />
+    </div>
+    <DriveView />
+    <WelcomeIntro />
   </main>
 </template>
 
@@ -36,4 +42,8 @@ onMounted(() => city.load());
 .main-screen { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #CFE3EC; font-family: var(--k-body); color: var(--k-ink); }
 @supports (height: 100dvh) { .main-screen { height: 100dvh; } }
 @media (min-width: 1025px) { .main-screen { min-width: 1024px; min-height: 640px; } }
+/* display: contents keeps each HUD panel positioned against .main-screen and lets clicks reach the canvas */
+.hud { display: contents; }
+.hud > :deep(*) { transition: opacity 0.4s, visibility 0.4s; }
+.hud.off > :deep(*) { opacity: 0; visibility: hidden; }
 </style>

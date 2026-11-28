@@ -61,6 +61,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
       <button type="button" class="icon panel sound" aria-label="Sound (muted)" title="Sound (muted by default)">
         <i class="fa-solid fa-volume-xmark" aria-hidden="true" />
       </button>
+      <button type="button" class="icon panel" aria-label="Replay Taleh’s welcome" title="Replay welcome" @click="city.replayIntro()">
+        <i class="fa-solid fa-comment-dots" aria-hidden="true" />
+      </button>
       <button type="button" class="icon panel" aria-label="Return to overview" title="Return to overview" @click="city.resetView()">
         <i class="fa-solid fa-house" aria-hidden="true" />
       </button>

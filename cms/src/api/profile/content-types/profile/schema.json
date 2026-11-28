@@ -45,6 +45,9 @@
       "allowedTypes": [
         "files"
       ]
+    },
+    "introLines": {
+      "type": "text"
     }
   }
 }
