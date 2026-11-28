@@ -1,0 +1,448 @@
+{
+  "profile": {
+    "fullName": "Taleh Muzaffarov",
+    "headline": "TALEH CITY",
+    "tagline": "a city built from ideas, experience and ambition",
+    "welcomeTitle": "Welcome to\nTaleh’s City",
+    "welcomeText": "Pick a district and Taleh drives you there, or start a guided tour from the entrance.",
+    "idleStatus": "Taleh is waiting for you at the city entrance",
+    "currentYear": 2026,
+    "timelineStart": 2011,
+    "timelineEnd": 2030,
+    "cvFile": "Taleh_Muzaffarov_CV.pdf"
+  },
+  "districts": [
+    {
+      "slug": "gate",
+      "name": "City Entrance",
+      "code": "S",
+      "role": "Welcome · About me",
+      "color": "#D8D2C4",
+      "icon": "fa-solid fa-archway",
+      "isRealData": true,
+      "description": "The gate that reads “Welcome to Taleh’s City”. Every visit and tour starts here: Taleh meets you, and you get into the car together.",
+      "architecture": "Stone gate with a lit welcome sign, orange flags, planters and a small info kiosk, at the end of the approach road.",
+      "signature": "Taleh and the visitor wait by the car; picking a district sends both of them off together.",
+      "subtitle": "Welcome to Taleh’s City! I’m Taleh, a software engineer in Leipzig with a networking background. Hop in, I’ll drive.",
+      "dockOrder": 0,
+      "items": [
+        {
+          "label": "Software Engineer, Leipzig",
+          "meta": "full stack + networking background"
+        },
+        {
+          "label": "Languages",
+          "meta": "AZ C2 · TR C2 · EN C1 · DE A2"
+        },
+        {
+          "label": "Contact",
+          "meta": "talehmuzaffer@gmail.com"
+        },
+        {
+          "label": "Links",
+          "meta": "github.com/talehm · linkedin.com/in/talehm"
+        },
+        {
+          "label": "CV",
+          "meta": "download PDF"
+        }
+      ]
+    },
+    {
+      "slug": "education",
+      "name": "Education District",
+      "code": "NW",
+      "role": "Academic journey",
+      "color": "#BFCB98",
+      "icon": "fa-solid fa-graduation-cap",
+      "isRealData": true,
+      "description": "Brick campus buildings, added in the order they happened.",
+      "architecture": "Red-brick campus; each degree is an expansion wing, certificates are small institutes.",
+      "signature": "Timeline scrub grows the campus wing by wing; graduation monuments light up.",
+      "subtitle": "My campus: a B.Sc. in IT & Systems Engineering, Cisco certifications, then an M.Sc. in Web Engineering at TU Chemnitz.",
+      "dockOrder": 1,
+      "items": [
+        {
+          "label": "Qafqaz University: B.Sc. IT & Systems Eng.",
+          "meta": "2011 → 2016"
+        },
+        {
+          "label": "Cisco CCNA R&S + Security",
+          "meta": "2015"
+        },
+        {
+          "label": "TU Chemnitz: M.Sc. Web Engineering",
+          "meta": "2018 → 2023 · thesis: workflow system"
+        },
+        {
+          "label": "Learning Center [P]",
+          "meta": "ongoing courses"
+        }
+      ]
+    },
+    {
+      "slug": "business",
+      "name": "Business District",
+      "code": "W",
+      "role": "Professional experience",
+      "color": "#AEB7C0",
+      "icon": "fa-solid fa-building",
+      "isRealData": true,
+      "description": "One office per employer. Height reflects tenure, never \"importance\".",
+      "architecture": "Glass and steel-blue offices; tallest tower = longest tenure (Tour Online AG).",
+      "signature": "Career road: a lit path connects the offices in chronological order.",
+      "subtitle": "Five offices, from network administration in Baku to full stack development at Tour Online AG since 2020.",
+      "dockOrder": 2,
+      "items": [
+        {
+          "label": "ATL Info Tech: Jr. Network Administrator",
+          "meta": "2016 → 2017"
+        },
+        {
+          "label": "Teleport LLC: Network Specialist",
+          "meta": "2017 → 2018"
+        },
+        {
+          "label": "Invia GmbH: Software Developer (working student)",
+          "meta": "2019 → 2020"
+        },
+        {
+          "label": "Tour Online AG: Full Stack Software Developer",
+          "meta": "2020 → now"
+        },
+        {
+          "label": "Freelance Field Engineer: network & data center",
+          "meta": "2022 → now"
+        }
+      ]
+    },
+    {
+      "slug": "innovation",
+      "name": "Innovation District",
+      "code": "E",
+      "role": "Software projects",
+      "color": "#A9CBBF",
+      "icon": "fa-solid fa-lightbulb",
+      "isRealData": true,
+      "description": "Each project is a building with a showcase: problem, role, architecture, decisions, results.",
+      "architecture": "White studios with teal roof caps; architecture diagrams appear on the facades on hover.",
+      "signature": "Open a building to see its architecture diagram and decision log.",
+      "subtitle": "The projects I’ve shipped: booking and channel management, a workflow engine, data pipelines and network automation.",
+      "dockOrder": 3,
+      "items": [
+        {
+          "label": "Booking & Channel Platform",
+          "meta": "2020 → now · Vue, Node, C#/.NET, MongoDB"
+        },
+        {
+          "label": "Workflow Engine (M.Sc. thesis)",
+          "meta": "2023 · Vue, Node, C#/.NET"
+        },
+        {
+          "label": "Travel Data Pipelines",
+          "meta": "2019 → 2020 · Python, Go, AWS"
+        },
+        {
+          "label": "Network Automation",
+          "meta": "2017 → 2018 · Python, Zabbix"
+        }
+      ]
+    },
+    {
+      "slug": "tech",
+      "name": "Technology Park",
+      "code": "S",
+      "role": "Technical skills",
+      "color": "#AEBBCB",
+      "icon": "fa-solid fa-microchip",
+      "isRealData": true,
+      "description": "Skills live in the facility where they are used. No percentage bars.",
+      "architecture": "Low, wide data-center blocks with rooftop units; a single campus with internal paths.",
+      "signature": "Click a technology to see where and since when it was used, linked to the buildings.",
+      "subtitle": "Skills live where they’re used: frontend, backend, data, DevOps and network operations.",
+      "dockOrder": 4,
+      "items": [
+        {
+          "label": "Frontend Center",
+          "meta": "Vue.js · React · TypeScript · Redux · Sass"
+        },
+        {
+          "label": "Backend Center",
+          "meta": "Node.js · Express · C# · .NET · Python · Go"
+        },
+        {
+          "label": "Data Center",
+          "meta": "MongoDB · MySQL · RabbitMQ"
+        },
+        {
+          "label": "DevOps Yard",
+          "meta": "Docker · Kubernetes · AWS"
+        },
+        {
+          "label": "Network Ops",
+          "meta": "Cisco · Zabbix · Linux"
+        }
+      ]
+    },
+    {
+      "slug": "construction",
+      "name": "Construction District",
+      "code": "SE",
+      "role": "Currently building",
+      "color": "#D9C49C",
+      "icon": "fa-solid fa-helmet-safety",
+      "isRealData": false,
+      "description": "Active initiatives as unfinished buildings with cranes. Updated often.",
+      "architecture": "Concrete shells, scaffolding, tower cranes; finished sites become real buildings.",
+      "signature": "Avatar puts on a hard hat, inspects the site, crane animates, progress panel opens.",
+      "subtitle": "Hard hat on. These sites are what I’m building and learning right now.",
+      "dockOrder": 5,
+      "items": [
+        {
+          "label": "Site A: new side project [P]",
+          "meta": "under construction · next milestone [P]"
+        },
+        {
+          "label": "Site B: learning a new language [P]",
+          "meta": "researching"
+        },
+        {
+          "label": "Site C: architecture deep-dive [P]",
+          "meta": "planning"
+        }
+      ]
+    },
+    {
+      "slug": "research",
+      "name": "R&D District",
+      "code": "N",
+      "role": "Experiments",
+      "color": "#C9DCCB",
+      "icon": "fa-solid fa-flask",
+      "isRealData": false,
+      "description": "Labs for experiments, prototypes and open-source work.",
+      "architecture": "Glass domes and white cylinders; visibly different from the office grid.",
+      "signature": "Each lab shows a running prototype or demo video inside the dome.",
+      "subtitle": "Experiments and prototypes live in the labs.",
+      "dockOrder": 6,
+      "items": [
+        {
+          "label": "AI Lab [P]",
+          "meta": "experiments"
+        },
+        {
+          "label": "Architecture Lab [P]",
+          "meta": "prototypes"
+        },
+        {
+          "label": "Open-Source Pavilion [P]",
+          "meta": "contributions"
+        }
+      ]
+    },
+    {
+      "slug": "residential",
+      "name": "Residential District",
+      "code": "SW",
+      "role": "Personal life",
+      "color": "#AFCF8F",
+      "icon": "fa-solid fa-house",
+      "isRealData": false,
+      "description": "Relaxed houses and a park. Content only if you choose to share it.",
+      "architecture": "Gabled houses, warm plaster, terracotta roofs, trees and a pond.",
+      "signature": "Slower ambient pace; the avatar walks here, never drives.",
+      "subtitle": "Life outside work.",
+      "dockOrder": 7,
+      "items": [
+        {
+          "label": "Home: hobbies [P]",
+          "meta": ""
+        },
+        {
+          "label": "Travel House [P]",
+          "meta": ""
+        },
+        {
+          "label": "Photography Studio [P]",
+          "meta": ""
+        },
+        {
+          "label": "Community Park [P]",
+          "meta": ""
+        }
+      ]
+    },
+    {
+      "slug": "future",
+      "name": "Future Expansion Zone",
+      "code": "NE",
+      "role": "What’s next",
+      "color": "#DCE4EA",
+      "icon": "fa-solid fa-compass-drafting",
+      "isRealData": false,
+      "description": "Reserved plots and blueprint ghosts. Plans only, never shown as achievements.",
+      "architecture": "Empty pads with dashed blueprint wireframes and survey signs.",
+      "signature": "Timeline beyond today keeps them as ghosts; they only turn solid once they actually happen.",
+      "subtitle": "Reserved plots. These are plans, not achievements, and they turn solid only when they happen.",
+      "dockOrder": 8,
+      "items": [
+        {
+          "label": "Specialization [P]",
+          "meta": "planned 2027"
+        },
+        {
+          "label": "Product idea [P]",
+          "meta": "planned 2028"
+        },
+        {
+          "label": "Long-term goal [P]",
+          "meta": "planned 2030"
+        }
+      ]
+    },
+    {
+      "slug": "park",
+      "name": "Central Park",
+      "code": "C",
+      "role": "Breathing space",
+      "color": "#8CC46A",
+      "icon": "fa-solid fa-tree",
+      "isRealData": true,
+      "description": "A sunken lake park in the middle of the city: a place to pause between districts.",
+      "architecture": "Lake with sandy shore, island gazebo, loop path, benches, mixed and blossom trees.",
+      "signature": "The hub of the road network. Four districts connect directly to the park.",
+      "subtitle": "Central Park, the lake at the heart of the city.",
+      "dockOrder": 9,
+      "items": [
+        {
+          "label": "Lake & island gazebo",
+          "meta": ""
+        },
+        {
+          "label": "Walking loop with benches",
+          "meta": ""
+        },
+        {
+          "label": "Blossom grove",
+          "meta": ""
+        }
+      ]
+    }
+  ],
+  "tours": [
+    {
+      "slug": "story",
+      "name": "My complete story",
+      "order": 0,
+      "stops": [
+        "gate",
+        "education",
+        "business",
+        "innovation",
+        "tech",
+        "construction",
+        "future"
+      ]
+    },
+    {
+      "slug": "career",
+      "name": "My professional journey",
+      "order": 1,
+      "stops": [
+        "gate",
+        "business",
+        "innovation"
+      ]
+    },
+    {
+      "slug": "academic",
+      "name": "My academic journey",
+      "order": 2,
+      "stops": [
+        "gate",
+        "education"
+      ]
+    },
+    {
+      "slug": "skills",
+      "name": "My technical skills",
+      "order": 3,
+      "stops": [
+        "gate",
+        "tech"
+      ]
+    },
+    {
+      "slug": "building",
+      "name": "What I’m building now",
+      "order": 4,
+      "stops": [
+        "gate",
+        "construction",
+        "research"
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "year": 2011,
+      "text": "Starts B.Sc. at Qafqaz University"
+    },
+    {
+      "year": 2015,
+      "text": "Cisco CCNA R&S + Security"
+    },
+    {
+      "year": 2016,
+      "text": "B.Sc. graduation · first network job (ATL Info Tech)"
+    },
+    {
+      "year": 2017,
+      "text": "Network Specialist at Teleport"
+    },
+    {
+      "year": 2018,
+      "text": "Starts M.Sc. at TU Chemnitz"
+    },
+    {
+      "year": 2019,
+      "text": "First developer role at Invia"
+    },
+    {
+      "year": 2020,
+      "text": "Full Stack Developer at Tour Online AG"
+    },
+    {
+      "year": 2022,
+      "text": "Freelance field engineering begins"
+    },
+    {
+      "year": 2023,
+      "text": "M.Sc. graduation · workflow engine thesis"
+    },
+    {
+      "year": 2024,
+      "text": "Learning Center opens [P]"
+    },
+    {
+      "year": 2025,
+      "text": "Construction sites break ground [P]"
+    },
+    {
+      "year": 2026,
+      "text": "Today"
+    },
+    {
+      "year": 2027,
+      "text": "Planned: specialization [P]"
+    },
+    {
+      "year": 2028,
+      "text": "Planned: product idea [P]"
+    },
+    {
+      "year": 2030,
+      "text": "Planned: long-term goal [P]"
+    }
+  ]
+}

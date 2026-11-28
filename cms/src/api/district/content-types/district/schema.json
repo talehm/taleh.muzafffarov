@@ -1,0 +1,63 @@
+{
+  "kind": "collectionType",
+  "collectionName": "districts",
+  "info": {
+    "singularName": "district",
+    "pluralName": "districts",
+    "displayName": "District",
+    "description": "A district of Taleh City. slug must match the 3D scene id (gate, park, education, business, innovation, tech, construction, research, residential, future)."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "slug": {
+      "type": "uid",
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "code": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "color": {
+      "type": "string",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "default": "#CCCCCC"
+    },
+    "icon": {
+      "type": "string"
+    },
+    "isRealData": {
+      "type": "boolean",
+      "default": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "architecture": {
+      "type": "text"
+    },
+    "signature": {
+      "type": "text"
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "dockOrder": {
+      "type": "integer",
+      "default": 0
+    },
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "city.item"
+    }
+  }
+}

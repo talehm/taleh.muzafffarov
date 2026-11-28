@@ -1,0 +1,15 @@
+{
+  "collectionName": "components_city_tour_stops",
+  "info": {
+    "displayName": "Tour stop",
+    "icon": "pinMap"
+  },
+  "options": {},
+  "attributes": {
+    "district": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::district.district"
+    }
+  }
+}

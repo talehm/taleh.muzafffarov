@@ -1,0 +1,18 @@
+{
+  "collectionName": "components_city_items",
+  "info": {
+    "displayName": "Item",
+    "icon": "bulletList",
+    "description": "One entry inside a district: a degree, a job, a project, a skill group"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "meta": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "kind": "singleType",
+  "collectionName": "profiles",
+  "info": {
+    "singularName": "profile",
+    "pluralName": "profiles",
+    "displayName": "Profile",
+    "description": "Site-wide texts and the CV file"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "fullName": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "tagline": {
+      "type": "string"
+    },
+    "welcomeTitle": {
+      "type": "string"
+    },
+    "welcomeText": {
+      "type": "text"
+    },
+    "idleStatus": {
+      "type": "string"
+    },
+    "currentYear": {
+      "type": "integer"
+    },
+    "timelineStart": {
+      "type": "integer"
+    },
+    "timelineEnd": {
+      "type": "integer"
+    },
+    "cv": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "files"
+      ]
+    }
+  }
+}

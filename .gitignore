@@ -155,3 +155,23 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Taleh City
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Strapi
+cms/.tmp/
+cms/.cache/
+cms/build/
+cms/public/uploads/*
+!cms/public/uploads/.gitkeep
+cms/types/generated/
+cms/.strapi/
+cms/.strapi-updater.json
+cms/data/*.pdf
