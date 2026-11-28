@@ -22,6 +22,11 @@ const crumb = computed(() => (selectedDistrict.value ? `City › ${selectedDistr
 .crumb { font-family: var(--k-mono); font-size: 12px; color: var(--k-sub); }
 .sep { width: 1px; height: 14px; background: var(--k-line); }
 .status { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1024px) and (min-width: 861px) {
+  /* sit between the 200px dock and the 320px side panel instead of under them */
+  .pill { left: 240px; transform: none; max-width: calc(100% - 240px - 360px); box-sizing: border-box; }
+  .crumb, .sep { display: none; }
+}
 @media (max-width: 860px) {
   .pill { top: calc(116px + var(--safe-t)); max-width: calc(100% - 32px); box-sizing: border-box; font-size: 12px; padding: 6px 14px 6px 8px; gap: 8px; }
   .crumb, .sep { display: none; }
