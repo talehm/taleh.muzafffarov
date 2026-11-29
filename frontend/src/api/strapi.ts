@@ -1,4 +1,4 @@
-import type { CityContent, District, Milestone, Profile, Tour } from '../types/city';
+import type { CityContent, District, DistrictItem, Milestone, Profile, Tour } from '../types/city';
 
 const API_URL = (import.meta.env.VITE_STRAPI_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://localhost:1337';
 const API_TOKEN = import.meta.env.VITE_STRAPI_TOKEN as string | undefined;
@@ -27,7 +27,7 @@ export function mediaUrl(url: string | null | undefined): string | null {
 }
 
 interface RawDistrict extends Omit<District, 'items'> {
-  items?: { label: string; meta: string | null }[];
+  items?: (Omit<DistrictItem, 'meta'> & { meta: string | null })[];
 }
 interface RawTour extends Omit<Tour, 'stops'> {
   stops?: { district?: { slug: string } | null }[];
@@ -59,7 +59,11 @@ export async function fetchCityContent(): Promise<CityContent> {
     profile: { ...profile, cvUrl: mediaUrl(cv?.url) },
     districts: districtsRes.data.map(({ items, ...d }) => ({
       ...d,
-      items: (items ?? []).map(i => ({ label: i.label, meta: i.meta ?? '' })),
+      items: (items ?? []).map(i => ({
+        label: i.label, meta: i.meta ?? '', skills: i.skills ?? null,
+        problem: i.problem ?? null, built: i.built ?? null, result: i.result ?? null,
+        link: i.link ?? null, linkLabel: i.linkLabel ?? null,
+      })),
     })),
     tours: toursRes.data.map(({ stops, ...t }) => ({
       ...t,

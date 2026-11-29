@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia';
 import { useCityStore } from '../stores/city';
 
 const city = useCityStore();
-const { query, searchResults, night, instant, skin, profile } = storeToRefs(city);
+const { query, searchResults, night, instant, skin, profile, passport } = storeToRefs(city);
 const input = ref<HTMLInputElement | null>(null);
 
 // "/" focuses search, as the hint in the design suggests.
@@ -61,6 +61,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
       <button type="button" class="icon panel sound" aria-label="Sound (muted)" title="Sound (muted by default)">
         <i class="fa-solid fa-volume-xmark" aria-hidden="true" />
       </button>
+      <button type="button" class="icon panel" aria-label="Does Taleh fit your role?" title="Role fit" @click="city.openOverlay('rolefit')">
+        <i class="fa-solid fa-user-check" aria-hidden="true" />
+      </button>
+      <button type="button" class="pass panel" :aria-label="`Passport: ${passport.length} of 5 districts visited`" title="Passport" @click="city.openOverlay('passport')">
+        <i class="fa-solid fa-passport" aria-hidden="true" /><span class="pass-n">{{ passport.length }}/5</span>
+      </button>
       <button type="button" class="icon panel" aria-label="Replay Taleh’s welcome" title="Replay welcome" @click="city.replayIntro()">
         <i class="fa-solid fa-comment-dots" aria-hidden="true" />
       </button>
@@ -79,7 +85,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 .brand-name { font-family: var(--k-display); font-weight: 800; font-size: 22px; letter-spacing: -0.01em; }
 .brand-tag { font-family: var(--k-mono); font-size: 11px; color: var(--k-sub); }
 
-.search-wrap { margin: 0 auto; position: relative; width: 400px; }
+.search-wrap { margin: 0 auto; position: relative; width: 400px; flex: 0 1 400px; min-width: 0; }
 .search { border-radius: 999px; display: flex; align-items: center; gap: 10px; padding: 0 18px; height: 48px; }
 .search i { color: var(--k-sub); font-size: 14px; }
 .search input { flex: 1; border: 0; background: transparent; outline: none; font-family: var(--k-body); font-size: 14px; color: var(--k-ink); }
@@ -94,11 +100,16 @@ kbd { font-family: var(--k-mono); font-size: 11px; color: var(--k-sub); border: 
 
 .controls { display: flex; gap: 8px; }
 .icon { width: 48px; height: 48px; border-radius: var(--k-radius); cursor: pointer; font-size: 16px; }
+.pass { height: 48px; padding: 0 14px; border-radius: var(--k-radius); cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: var(--k-mono); font-size: 12px; }
+.pass-n { padding: 2px 7px; border-radius: 999px; background: var(--k-accent); color: var(--k-accent-ink); }
 .travel { height: 48px; padding: 0 14px; border-radius: var(--k-radius); cursor: pointer; font-family: var(--k-mono); font-size: 12px; display: flex; align-items: center; gap: 8px; }
 .travel.on { background: var(--k-accent); color: var(--k-accent-ink); }
 .skins { display: flex; gap: 2px; border-radius: 999px; padding: 4px; height: 48px; box-sizing: border-box; }
 .skins button { border: 0; border-radius: 999px; padding: 0 12px; font-family: var(--k-mono); font-size: 12px; cursor: pointer; background: transparent; color: var(--k-ink); }
 .skins button.on { background: var(--k-accent); color: var(--k-accent-ink); }
+@media (max-width: 1440px) {
+  .skins, .sound { display: none; }
+}
 @media (max-width: 1024px) {
   .brand-tag { display: none; }
   .brand { justify-content: center; min-height: 48px; box-sizing: border-box; }
@@ -114,7 +125,9 @@ kbd { font-family: var(--k-mono); font-size: 11px; color: var(--k-sub); border: 
   .search input { font-size: 16px; min-width: 0; } /* 16px stops iOS zoom-on-focus */
   kbd, .skins, .sound { display: none; }
   .icon { width: 40px; height: 40px; font-size: 15px; }
-  .travel { height: 40px; width: 40px; padding: 0; justify-content: center; }
+  .travel { display: none; }
+  .pass { height: 40px; padding: 0 8px; gap: 4px; font-size: 11px; }
+  .pass-n { padding: 1px 5px; }
   .travel-label { display: none; }
   .results { top: 50px; max-height: 50dvh; overflow: auto; }
 }

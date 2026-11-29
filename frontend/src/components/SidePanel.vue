@@ -2,6 +2,8 @@
 import { ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useCityStore } from '../stores/city';
+import { isPlaceholder, realItems } from '../content/derive';
+import type { DistrictItem } from '../types/city';
 
 const city = useCityStore();
 const { selectedDistrict: sel, tours, profile, loading, error, tour } = storeToRefs(city);
@@ -11,6 +13,11 @@ const { selectedDistrict: sel, tours, profile, loading, error, tour } = storeToR
 const welcomeOpen = ref(false);
 watch([sel, tour], () => { welcomeOpen.value = false; });
 function startTour(i: number) { welcomeOpen.value = false; city.startTour(i); }
+/** Item rows open the street walk at that item. */
+function enterAt(it: DistrictItem) {
+  if (!sel.value) return;
+  city.enterDistrict(sel.value.slug, realItems(sel.value).indexOf(it));
+}
 
 const tourMeta = (stops: number) => `${stops} stop${stops > 1 ? 's' : ''} · ~${Math.max(1, Math.round(stops * 0.4))} min`;
 </script>
@@ -39,16 +46,18 @@ const tourMeta = (stops: number) => `${stops} stop${stops > 1 ? 's' : ''} · ~${
       </div>
       <ul class="items">
         <li v-for="it in sel.items" :key="it.label">
-          <span class="ico" :style="{ background: sel.color }"><i :class="sel.icon" aria-hidden="true" /></span>
-          <span class="txt">
-            <span class="it-label">{{ it.label }}</span>
-            <span v-if="it.meta" class="it-meta">{{ it.meta }}</span>
-          </span>
-          <i class="fa-solid fa-chevron-right chev" aria-hidden="true" />
+          <component :is="isPlaceholder(it) ? 'div' : 'button'" :type="isPlaceholder(it) ? undefined : 'button'" class="it-row" :class="{ ph: isPlaceholder(it) }" @click="!isPlaceholder(it) && enterAt(it)">
+            <span class="ico" :style="{ background: sel.color }"><i :class="sel.icon" aria-hidden="true" /></span>
+            <span class="txt">
+              <span class="it-label">{{ it.label }}</span>
+              <span v-if="it.meta" class="it-meta">{{ it.meta }}</span>
+            </span>
+            <i v-if="!isPlaceholder(it)" class="fa-solid fa-chevron-right chev" aria-hidden="true" />
+          </component>
         </li>
       </ul>
       <div class="actions">
-        <button type="button" class="primary" @click="city.go(sel.slug)">Enter district</button>
+        <button type="button" class="primary" @click="city.enterDistrict(sel.slug)">{{ realItems(sel).length ? 'Walk the street' : 'Enter district' }}</button>
         <button type="button" class="ghost" @click="city.closeSelection()">Back to city</button>
       </div>
     </div>
@@ -98,7 +107,11 @@ h2 { margin: 0; font-family: var(--k-display); font-weight: 800; line-height: 1.
 .badge.real { background: #DDF2E6; color: #1E6B47; }
 .badge.placeholder { background: #FCEBCB; color: #8A5A12; }
 .items { flex: 1; overflow: auto; padding: 0 14px 10px; margin: 0; list-style: none; }
-.items li { display: flex; align-items: center; gap: 12px; padding: 12px 8px; border-top: 1px solid var(--k-line); }
+.items li { border-top: 1px solid var(--k-line); }
+.it-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 8px; border: 0; background: transparent; color: inherit; text-align: left; font: inherit; border-radius: 10px; cursor: pointer; }
+.it-row:hover, .it-row:focus-visible { background: rgba(127, 127, 127, 0.1); }
+.it-row.ph { cursor: default; opacity: 0.7; }
+.it-row.ph:hover { background: transparent; }
 .ico { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #1B2A3A; flex: none; }
 .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .it-label { font-size: 14px; font-weight: 600; line-height: 1.3; }

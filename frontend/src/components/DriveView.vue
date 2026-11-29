@@ -2,9 +2,10 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useCityStore } from '../stores/city';
+import NavMap from './NavMap.vue';
 
 const city = useCityStore();
-const { drive, byId, plan, tour, activeTour, introActive } = storeToRefs(city);
+const { drive, byId, tour, activeTour, introActive } = storeToRefs(city);
 
 const show = computed(() => !!drive.value && !introActive.value);
 const dest = computed(() => (drive.value ? byId.value[drive.value.to] ?? null : null));
@@ -13,7 +14,6 @@ const mode = computed(() => {
   if (tour.value && activeTour.value) return `Tour · ${activeTour.value.name} · stop ${tour.value.i + 1}/${activeTour.value.stops.length}`;
   return 'Free drive · you choose the stops';
 });
-const spots = computed(() => (plan.value?.spots ?? []).filter(s => s.id !== 'gate'));
 
 // Taleh narrates the destination while driving.
 const ch = ref(0);
@@ -73,20 +73,7 @@ function exitTour() { city.stopTour(); city.skipDrive(); }
           <span class="eyebrow">Navigation</span>
           <span class="hint">Tap a district to go there</span>
         </div>
-        <div class="map" :style="plan ? { backgroundImage: `url(&quot;${plan.src}&quot;)` } : undefined">
-          <button
-            v-for="s in spots"
-            :key="s.id"
-            type="button"
-            class="spot"
-            :class="{ on: s.id === drive.to }"
-            :aria-label="`Drive to ${s.name}`"
-            :aria-current="s.id === drive.to ? 'location' : undefined"
-            :title="s.name"
-            :style="{ left: `${s.left}%`, top: `${s.top}%`, width: `${s.size}%` }"
-            @click="pick(s.id)"
-          />
-        </div>
+        <NavMap :current="drive.to" :exclude="['gate']" @pick="pick" />
         <div class="dest">
           <div class="dest-row">
             <span class="sw" :style="{ background: dest?.color }" />
@@ -129,10 +116,6 @@ function exitTour() { city.stopTour(); city.skipDrive(); }
 .nav-head { display: flex; align-items: center; gap: 8px; padding: 0 4px; color: #8EA0B4; font-size: 12px; }
 .eyebrow { font-family: var(--k-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #8EA0B4; }
 .hint { margin-left: auto; }
-.map { position: relative; width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background-color: #93BE72; background-size: cover; background-position: center; }
-.spot { position: absolute; aspect-ratio: 1; min-width: 32px; transform: translate(-50%, -50%); border-radius: 999px; border: 2px solid transparent; background: transparent; padding: 0; cursor: pointer; box-sizing: border-box; transition: border-color 0.15s, background 0.15s; }
-.spot:hover, .spot:focus-visible { border-color: #fff; background: rgba(255, 255, 255, 0.22); }
-.spot.on { border-color: #FF7A2F; background: rgba(255, 122, 47, 0.22); animation: ping 1.2s ease-out infinite; cursor: default; }
 .dest { display: flex; flex-direction: column; gap: 8px; padding: 2px 4px 4px; }
 .dest-row { display: flex; align-items: center; gap: 10px; }
 .sw { width: 12px; height: 12px; border-radius: 4px; }
@@ -158,7 +141,6 @@ function exitTour() { city.stopTour(); city.skipDrive(); }
   .say p { font-size: 14px; min-height: 60px; }
   .nav { right: 10px; bottom: calc(12px + var(--safe-b)); width: 226px; padding: 10px; gap: 8px; border-radius: 18px; }
   .hint { display: none; }
-  .spot { min-width: 40px; }
   .dest-name { font-size: 16px; }
 }
 
@@ -168,5 +150,4 @@ function exitTour() { city.stopTour(); city.skipDrive(); }
 @keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes fill { 0% { width: 4%; } 100% { width: 96%; } }
-@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(255, 122, 47, 0.7); } 100% { box-shadow: 0 0 0 14px rgba(255, 122, 47, 0); } }
 </style>

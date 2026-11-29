@@ -122,10 +122,11 @@ onBeforeUnmount(() => {
               <span class="mins">{{ tourMinutes }} min</span>
             </button>
             <div class="pair">
-              <button type="button" class="choice" @click="city.go('business')">Jump to experience</button>
+              <button type="button" class="choice" @click="city.enterDistrict('business')">Jump to experience</button>
               <a v-if="profile?.cvUrl" class="choice" :href="profile.cvUrl" target="_blank" rel="noopener" download @click="city.endIntro()">Download CV</a>
-              <button v-else type="button" class="choice" @click="city.go('gate')">Contact &amp; CV</button>
+              <button v-else type="button" class="choice" @click="city.enterDistrict('gate')">Contact &amp; CV</button>
             </div>
+            <button type="button" class="choice fit" @click="city.openOverlay('rolefit')"><i class="fa-solid fa-user-check" aria-hidden="true" />Does he fit my role?</button>
             <button type="button" class="explore" @click="city.endIntro()">I’ll explore on my own</button>
           </div>
         </Transition>
@@ -170,6 +171,7 @@ onBeforeUnmount(() => {
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .choice { display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 12px; border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); font-family: var(--k-body); font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; box-sizing: border-box; }
 .choice:hover, .explore:hover { background: rgba(127, 127, 127, 0.12); }
+.fit { gap: 8px; }
 .explore { height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--k-sub); font-family: var(--k-body); font-weight: 700; font-size: 14px; cursor: pointer; }
 .hurry { align-self: flex-end; border: 0; background: transparent; color: var(--k-sub); font-family: var(--k-mono); font-size: 11px; cursor: pointer; padding: 4px 0; text-decoration: underline; }
 

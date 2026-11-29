@@ -13,9 +13,12 @@ import TourBar from './TourBar.vue';
 import TimelineBar from './TimelineBar.vue';
 import WelcomeIntro from './WelcomeIntro.vue';
 import DriveView from './DriveView.vue';
+import DistrictWalk from './DistrictWalk.vue';
+import OverlayHost from './OverlayHost.vue';
 
 const city = useCityStore();
-const { k, introActive, drive } = storeToRefs(city);
+const { k, introActive, drive, walk, overlay } = storeToRefs(city);
+const hudOff = computed(() => introActive.value || !!drive.value || !!walk.value || !!overlay.value);
 const vars = computed(() => skinVars(k.value));
 
 onMounted(() => city.load());
@@ -24,7 +27,7 @@ onMounted(() => city.load());
 <template>
   <main class="main-screen" :style="vars">
     <CityCanvas />
-    <div class="hud" :class="{ off: introActive || !!drive }" :inert="introActive || !!drive">
+    <div class="hud" :class="{ off: hudOff }" :inert="hudOff">
       <TopBar />
       <StatusPill />
       <DistrictDock />
@@ -33,7 +36,9 @@ onMounted(() => city.load());
       <TourBar />
       <TimelineBar />
     </div>
+    <DistrictWalk />
     <DriveView />
+    <OverlayHost />
     <WelcomeIntro />
   </main>
 </template>

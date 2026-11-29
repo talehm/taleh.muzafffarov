@@ -13,6 +13,24 @@
     },
     "meta": {
       "type": "string"
+    },
+    "skills": {
+      "type": "string"
+    },
+    "problem": {
+      "type": "text"
+    },
+    "built": {
+      "type": "text"
+    },
+    "result": {
+      "type": "text"
+    },
+    "link": {
+      "type": "string"
+    },
+    "linkLabel": {
+      "type": "string"
     }
   }
 }

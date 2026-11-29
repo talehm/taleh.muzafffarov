@@ -1,6 +1,13 @@
 export interface DistrictItem {
   label: string;
   meta: string;
+  /** "Vue · Node"; falls back to the stack part of meta. */
+  skills?: string | null;
+  problem?: string | null;
+  built?: string | null;
+  result?: string | null;
+  link?: string | null;
+  linkLabel?: string | null;
 }
 
 export interface District {
@@ -47,6 +54,10 @@ export interface Profile {
   cvUrl: string | null;
   /** Lines Taleh says at the entrance, one per line. */
   introLines?: string | null;
+  availability?: string | null;
+  calendarUrl?: string | null;
+  thesisTitle?: string | null;
+  thesisAbstract?: string | null;
 }
 
 export interface CityContent {

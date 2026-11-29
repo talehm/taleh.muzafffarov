@@ -133,19 +133,23 @@
       "items": [
         {
           "label": "Booking & Channel Platform",
-          "meta": "2020 → now · Vue, Node, C#/.NET, MongoDB"
+          "meta": "2020 → now · Vue, Node, C#/.NET, MongoDB",
+          "skills": "Vue · Node · C#/.NET · MongoDB"
         },
         {
           "label": "Workflow Engine (M.Sc. thesis)",
-          "meta": "2023 · Vue, Node, C#/.NET"
+          "meta": "2023 · Vue, Node, C#/.NET",
+          "skills": "Vue · Node · C#/.NET"
         },
         {
           "label": "Travel Data Pipelines",
-          "meta": "2019 → 2020 · Python, Go, AWS"
+          "meta": "2019 → 2020 · Python, Go, AWS",
+          "skills": "Python · Go · AWS"
         },
         {
           "label": "Network Automation",
-          "meta": "2017 → 2018 · Python, Zabbix"
+          "meta": "2017 → 2018 · Python, Zabbix",
+          "skills": "Python · Zabbix"
         }
       ]
     },

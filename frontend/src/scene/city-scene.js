@@ -919,6 +919,8 @@ class CityScene extends HTMLElement {
     }
     this.controls.update();
   }
+  /** The intro's close-up on Taleh, without the intro flag (used for the contact card at the gate). */
+  closeUp() { this.introView(); this.intro = false; this.at = 'gate'; }
   introEnd() {
     this.intro = false; this.talking = false;
     if (!this.queue.length) this.camGoal = { target: this.gateCam.target.clone(), dist: this.gateCam.dist };
@@ -927,6 +929,30 @@ class CityScene extends HTMLElement {
   avatarScreen() {
     const v = this.avatar.position.clone(); v.y += 3.4; v.project(this.camera);
     return { x: (v.x + 1) / 2 * this.clientWidth, y: (1 - v.y) / 2 * this.clientHeight, visible: this.avatar.visible && v.z < 1 };
+  }
+  /** Names of a district's buildings (monuments excluded), in CMS order. */
+  buildingsOf(id) { return B.filter(b => b.d === id && b.kind !== 'obelisk').map(b => b.name); }
+  /** Walk view: camera on one building, Taleh and the visitor at its door. */
+  focusBuilding(name) {
+    const meshes = this.pickables.filter(m => m.userData.building === name); if (!meshes.length) return false;
+    const box = new THREE.Box3(); meshes.forEach(m => box.expandByObject(m));
+    const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+    const d = byId[meshes[0].userData.district];
+    // Look from the district's plaza side so the surrounding forest stays behind the camera.
+    const flat = new THREE.Vector3(d.cx - c.x, 0, d.cz - c.z); if (flat.length() < 1) flat.set(0.6, 0, 0.8); flat.normalize();
+    const door = { x: c.x + flat.x * (Math.max(size.x, size.z) / 2 + 3), z: c.z + flat.z * (Math.max(size.x, size.z) / 2 + 3) };
+    const a = this.avatar, v = this.visitor, face = Math.atan2(flat.x, flat.z);
+    this.queue = []; a.visible = v.visible = true; this.talking = false;
+    a.position.set(door.x, this.ground(door.x, door.z) + 0.3, door.z); a.rotation.y = face;
+    const vx = door.x + flat.z * 2.2, vz = door.z - flat.x * 2.2; v.position.set(vx, this.ground(vx, vz) + 0.3, vz); v.rotation.y = face;
+    // Aim at Taleh at the door with the building behind him; a steep angle looks over neighbours and trees.
+    const dir = new THREE.Vector3(flat.x, 1.05, flat.z).normalize();
+    // Portrait screens: look at a point in front of Taleh so he sits in the top third, above the bottom card.
+    const lead = this.clientWidth / Math.max(1, this.clientHeight) < 0.8 ? 7 : -2;
+    const target = new THREE.Vector3(door.x + flat.x * lead, a.position.y + 3 + Math.min(size.y * 0.15, 3), door.z + flat.z * lead);
+    this.at = d.id; this.selected = d.id;
+    this.userCam = false; this.camGoal = { target, dist: 34 + Math.min(size.y, 24) * 0.5, dir };
+    return true;
   }
   /** Finish the current drive at once. */
   skipDrive() {
@@ -1007,10 +1033,13 @@ class CityScene extends HTMLElement {
     if (this.ck) { const q = this.queue[0]; if (q && q.type === 'path' && q.car) { this.cockpitCam(q, dt); this.composer.render(); return; } this.endCockpit(); }
     if (this.queue.length && !this.userCam) { const f = this.avCar.visible ? this.avCar.position : this.avatar.position; this.camGoal = { target: f.clone(), dist: 135 }; }
     if (this.camGoal) {
-      const off = this.camera.position.clone().sub(ctl.target), curD = off.length();
-      ctl.target.lerp(this.camGoal.target, 0.06); off.setLength(curD + (this.camGoal.dist - curD) * 0.05);
+      const off = this.camera.position.clone().sub(ctl.target), curD = off.length(), g = this.camGoal;
+      ctl.target.lerp(g.target, 0.06);
+      if (g.dir) off.normalize().lerp(g.dir, 0.06).normalize();
+      off.setLength(curD + (g.dist - curD) * 0.05);
       this.camera.position.copy(ctl.target).add(off);
-      if (!this.queue.length && ctl.target.distanceTo(this.camGoal.target) < 0.2 && Math.abs(curD - this.camGoal.dist) < 0.5) this.camGoal = null;
+      const aligned = !g.dir || off.clone().normalize().dot(g.dir) > 0.999;
+      if (!this.queue.length && aligned && ctl.target.distanceTo(g.target) < 0.2 && Math.abs(curD - g.dist) < 0.5) this.camGoal = null;
     }
     ctl.update(); this.composer.render();
   }

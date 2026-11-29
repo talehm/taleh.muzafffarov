@@ -48,6 +48,18 @@
     },
     "introLines": {
       "type": "text"
+    },
+    "availability": {
+      "type": "string"
+    },
+    "calendarUrl": {
+      "type": "string"
+    },
+    "thesisTitle": {
+      "type": "string"
+    },
+    "thesisAbstract": {
+      "type": "text"
     }
   }
 }

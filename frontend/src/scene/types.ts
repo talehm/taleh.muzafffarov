@@ -25,6 +25,9 @@ export interface CitySceneElement extends HTMLElement {
   introEnd(): void;
   avatarScreen(): { x: number; y: number; visible: boolean };
   skipDrive(): void;
+  buildingsOf(district: string): string[];
+  focusBuilding(name: string): boolean;
+  closeUp(): void;
 }
 
 export interface CityDriveDetail {
